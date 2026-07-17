@@ -7,7 +7,7 @@ Bản demo hiện cung cấp hai màn dùng được ngay:
 - `My Profile`: thông tin affiliate, rank, commission rate, balance, referral link và đổi mật khẩu.
 - `Order List`: danh sách order đã gắn với affiliate, search, filter status và pagination server-side.
 
-UI Affiliate nằm bên trong admin của project host không thuộc demo này. Phần đó sẽ được agent skill triển khai sau theo design system của từng project.
+Package sở hữu UI dành cho affiliate tại `affiliate-management`. UI quản trị affiliate dành cho nhân viên trong admin của project host không thuộc demo này; phần đó sẽ được agent skill triển khai sau theo design system của từng project.
 
 ## 1. Kiến trúc
 
@@ -244,6 +244,8 @@ AFFILIATE_PRIMARY_COLOR=#e73121
 AFFILIATE_CURRENCY=USD
 ```
 
+UI `My Profile` và `Order List` giữ cùng cấu trúc với Affiliate Portal của eVisa. Project host chỉ cần cấu hình logo và primary color; toàn bộ vị trí dùng màu thương hiệu sẽ lấy từ `AFFILIATE_PRIMARY_COLOR`.
+
 ## 6. Chạy migrations và seed rank demo
 
 Sau khi hoàn tất config:
@@ -448,11 +450,10 @@ User đã login nhưng không có record trong `affiliates` sẽ nhận HTTP 403
 Hiển thị:
 
 - Tên, email và phone từ user model.
-- Trạng thái affiliate.
 - Rank và effective commission rate.
-- Balance và total earned.
-- Referral link.
-- Form đổi mật khẩu có kiểm tra current password.
+- Available balance.
+- Referral link, copy link và QR code có thể download.
+- Modal đổi mật khẩu có kiểm tra current password.
 
 ### Order List
 

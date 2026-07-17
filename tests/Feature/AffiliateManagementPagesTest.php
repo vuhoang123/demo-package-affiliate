@@ -46,11 +46,14 @@ class AffiliateManagementPagesTest extends TestCase
             ->get('/affiliate-management/profile')
             ->assertOk()
             ->assertSee('Demo Affiliate')
+            ->assertSee('Change Password')
+            ->assertSee('Download QR Code')
             ->assertSee($manager->referralUrl($affiliate));
 
         $this->actingAs($user)
             ->get('/affiliate-management/orders')
             ->assertOk()
+            ->assertSee('Order Management')
             ->assertSee('ORD-LINKED')
             ->assertDontSee('ORD-OTHER');
 

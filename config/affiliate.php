@@ -22,6 +22,7 @@ return [
         'name' => 'name',
         'email' => 'email',
         'phone' => 'phone',
+        'avatar' => 'avatar',
         'password' => 'password',
     ],
 
