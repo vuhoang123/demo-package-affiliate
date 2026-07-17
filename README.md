@@ -44,7 +44,16 @@ Tất cả mapping trên có thể đổi trong `config/affiliate.php`.
 
 Package không yêu cầu Tailwind, DataTables, QR library hoặc JavaScript framework.
 
-## 3. Cài từ private GitHub repository
+## 3. Cài package
+
+Chỉ chọn một trong hai cách dưới đây:
+
+- Dùng mục 3.1 khi cài package vào target thông thường.
+- Dùng mục 3.2 thay cho mục 3.1 khi đang phát triển package ở local.
+
+Không thực hiện đồng thời cả hai cách.
+
+### 3.1. Cài từ private GitHub repository
 
 Thêm VCS repository vào project target:
 
@@ -74,7 +83,7 @@ OneDigi\Affiliate\AffiliateServiceProvider::class
 
 Chỉ thêm provider thủ công nếu project đã tắt package discovery.
 
-## 4. Cài bằng local path để phát triển package
+### 3.2. Cài bằng local path để phát triển package
 
 Giả sử package và target project cùng nằm trong `E:\Workspaces`:
 
@@ -98,7 +107,7 @@ Sau đó chạy:
 composer require vuhoang123/demo-package-affiliate:@dev
 ```
 
-## 5. Publish config và assets
+## 4. Publish config và assets
 
 Phải publish config trước khi migrate để package đọc đúng user table và model của target:
 
@@ -117,11 +126,11 @@ public/vendor/affiliate/affiliate.js
 
 Views vẫn nằm trong package và được version cùng package. Package không publish views sang host để tránh view cũ bị lệch sau khi update.
 
-## 6. Config bắt buộc
+## 5. Config bắt buộc
 
 Mở `config/affiliate.php` và kiểm tra tối thiểu các phần sau.
 
-### 6.1. Models
+### 5.1. Models
 
 ```php
 'models' => [
@@ -130,7 +139,7 @@ Mở `config/affiliate.php` và kiểm tra tối thiểu các phần sau.
 ],
 ```
 
-### 6.2. Tables
+### 5.2. Tables
 
 ```php
 'tables' => [
@@ -143,7 +152,7 @@ Mở `config/affiliate.php` và kiểm tra tối thiểu các phần sau.
 
 `tables.users` phải đúng trước khi chạy migration vì `affiliates.user_id` có foreign key đến bảng này.
 
-### 6.3. User columns
+### 5.3. User columns
 
 ```php
 'user_columns' => [
@@ -156,7 +165,7 @@ Mở `config/affiliate.php` và kiểm tra tối thiểu các phần sau.
 
 `password` được dùng bởi form đổi mật khẩu trên My Profile.
 
-### 6.4. Order columns
+### 5.4. Order columns
 
 ```php
 'order_columns' => [
@@ -174,7 +183,7 @@ Nếu target dùng `paid_amount` thay cho `total`, đổi:
 'amount' => 'paid_amount',
 ```
 
-### 6.5. Order statuses
+### 5.5. Order statuses
 
 ```php
 'order_statuses' => [
@@ -188,7 +197,7 @@ Nếu target dùng `paid_amount` thay cho `total`, đổi:
 
 Keys phải giống giá trị thực tế trong cột status của target.
 
-### 6.6. Middleware và auth guard
+### 5.6. Middleware và auth guard
 
 Mặc định:
 
@@ -204,7 +213,7 @@ Nếu target dùng guard riêng:
 'auth_guard' => 'affiliate',
 ```
 
-### 6.7. Referral URL
+### 5.7. Referral URL
 
 Thêm vào `.env`:
 
@@ -224,7 +233,7 @@ Có thể thay đổi path:
 'referral_path' => '/partner/{code}',
 ```
 
-### 6.8. Branding UI
+### 5.8. Branding UI
 
 Có thể config qua `.env`:
 
@@ -235,7 +244,7 @@ AFFILIATE_PRIMARY_COLOR=#e73121
 AFFILIATE_CURRENCY=USD
 ```
 
-## 7. Chạy migrations và seed rank demo
+## 6. Chạy migrations và seed rank demo
 
 Sau khi hoàn tất config:
 
@@ -257,9 +266,9 @@ php artisan db:seed --class="OneDigi\Affiliate\Database\Seeders\AffiliateRankSee
 
 Giá trị rank trong package chỉ là dữ liệu demo. Hãy sửa `default_ranks` theo nghiệp vụ target trước khi seed.
 
-## 8. Thêm relationships vào model host
+## 7. Thêm relationships vào model host
 
-### 8.1. User model
+### 7.1. User model
 
 ```php
 <?php
@@ -280,7 +289,7 @@ Sau đó có thể dùng:
 $user->affiliate;
 ```
 
-### 8.2. Order model
+### 7.2. Order model
 
 ```php
 <?php
@@ -304,7 +313,7 @@ $order->affiliate;
 
 Nếu target đã có method `affiliate()`, không thêm trait này. Package vẫn hoạt động thông qua `AffiliateManager` và màn Order List vẫn đọc từ `affiliate_order_links`.
 
-## 9. Tạo affiliate cho user
+## 8. Tạo affiliate cho user
 
 Inject hoặc resolve `AffiliateManager`:
 
@@ -330,7 +339,7 @@ Function này:
 
 Mỗi user chỉ có tối đa một affiliate do unique constraint trên `affiliates.user_id`.
 
-## 10. Resolve referral code
+## 9. Resolve referral code
 
 Khi client gửi referral code lên backend:
 
@@ -345,7 +354,7 @@ Function chỉ trả về affiliate đang active.
 
 Package demo không tự quản lý cookie hoặc click tracking. Target frontend chịu trách nhiệm giữ referral code và gửi lại khi tạo order.
 
-## 11. Link order với affiliate
+## 10. Link order với affiliate
 
 Sau khi order đã được lưu:
 
@@ -365,11 +374,11 @@ app(AffiliateManager::class)->unlinkOrder($order);
 
 Nên đặt `linkOrder()` tại service tạo order hoặc nơi backend đã xác nhận referral code hợp lệ. Không tin `affiliate_id` do client gửi trực tiếp.
 
-## 12. Commission calculator
+## 11. Commission calculator
 
 Package demo cung cấp hai công thức dùng chung.
 
-### 12.1. Commission lần đầu
+### 11.1. Commission lần đầu
 
 ```text
 commission = (paid_amount - government_fee) x (rank_rate - discount_rate)
@@ -390,7 +399,7 @@ $commission = app(CommissionCalculator::class)->initialCommission(
 // 4.21
 ```
 
-### 12.2. Commission cho payment bổ sung
+### 11.2. Commission cho payment bổ sung
 
 ```text
 commission = paid_amount x (rank_rate - discount_rate)
@@ -412,7 +421,7 @@ $commission = app(CommissionCalculator::class)->additionalPaymentCommission(
 
 Calculator chỉ trả về số tiền đã round theo `money_precision`. Việc tạo ledger và chống duplicate payment event chưa thuộc phạm vi demo này.
 
-## 13. Affiliate-management UI
+## 12. Affiliate-management UI
 
 Sau khi login bằng user đã có affiliate:
 
@@ -461,7 +470,7 @@ Hiển thị order được map trong `affiliate_order_links`:
 
 Order List không nhận `affiliate_id` từ request. Affiliate luôn được resolve từ authenticated user.
 
-## 14. Đổi route prefix
+## 13. Đổi route prefix
 
 ```php
 'route_prefix' => 'partner',
@@ -476,7 +485,7 @@ Sau khi đổi config:
 php artisan optimize:clear
 ```
 
-## 15. Update package
+## 14. Update package
 
 ```bash
 composer update vuhoang123/demo-package-affiliate
@@ -489,7 +498,7 @@ Không cần publish lại views vì views được load trực tiếp từ pack
 
 Nếu version mới thêm config key, so sánh file `vendor/vuhoang123/demo-package-affiliate/config/affiliate.php` với config đã publish trong target.
 
-## 16. Chạy tests trong package
+## 15. Chạy tests trong package
 
 ```bash
 composer install
@@ -506,7 +515,7 @@ Test hiện tại kiểm tra:
 - My Profile route/view.
 - Order List chỉ trả order đã link với affiliate đang login.
 
-## 17. Checklist tích hợp target
+## 16. Checklist tích hợp target
 
 - Cài package qua VCS hoặc local path.
 - Publish `affiliate-config`.
@@ -528,7 +537,7 @@ Test hiện tại kiểm tra:
 - Kiểm tra Order List chỉ hiển thị order của affiliate hiện tại.
 - Chạy `composer test` trong package.
 
-## 18. Phạm vi chưa triển khai trong demo
+## 17. Phạm vi chưa triển khai trong demo
 
 - Affiliate request/approval workflow.
 - Click tracking và referral cookie.
